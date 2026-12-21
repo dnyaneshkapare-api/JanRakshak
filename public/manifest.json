@@ -1,0 +1,9 @@
+{
+  "name": "JanRakshak — Emergency Ambulance Network",
+  "short_name": "JanRakshak",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#10B981",
+  "description": "Smart ambulance booking with offline Pune EMS directory support."
+}

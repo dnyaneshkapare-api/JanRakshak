@@ -1,0 +1,6 @@
+{
+  "name": "JanRakshak",
+  "description": "Smart Ambulance Booking and Emergency Response System connecting Citizens, Ambulances, and Hospitals across Pune with AI priority dispatch, live two-leg tracking, bed soft-locking, and early document verification.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
