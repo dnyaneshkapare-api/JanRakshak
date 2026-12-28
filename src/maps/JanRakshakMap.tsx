@@ -131,11 +131,14 @@ const ActiveRoutesOverlay: React.FC<{
     const drawFallbackPolys = () => {
       clearPolys();
       const g = getGoogleMaps();
+      const isDark = document.documentElement.classList.contains('dark');
+      const leg1Color = isDark ? '#38BDF8' : '#1D4ED8';
+      const leg2Color = isDark ? '#EF4444' : '#DC2626';
       if (leg1Path.length > 1 && g?.maps?.Polyline) {
         const p1 = new g.maps.Polyline({
           path: leg1Path,
-          strokeColor: '#10B981',
-          strokeOpacity: 0.9,
+          strokeColor: leg1Color,
+          strokeOpacity: 0.92,
           strokeWeight: 5,
           icons: [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, scale: 3 }, offset: '0', repeat: '14px' }],
         });
@@ -145,7 +148,7 @@ const ActiveRoutesOverlay: React.FC<{
       if (leg2Path.length > 1 && g?.maps?.Polyline) {
         const p2 = new g.maps.Polyline({
           path: leg2Path,
-          strokeColor: '#059669',
+          strokeColor: leg2Color,
           strokeOpacity: 0.95,
           strokeWeight: 5,
         });
@@ -183,9 +186,10 @@ const ActiveRoutesOverlay: React.FC<{
     })
       .then(({ routes }) => {
         if (cancelled || !routes || routes.length === 0) return;
+        const isDark = document.documentElement.classList.contains('dark');
         const created = routes[0].createPolylines();
         created.forEach((poly: MapsPolylineLike) => {
-          poly.setOptions({ strokeColor: '#059669', strokeWeight: 5 });
+          poly.setOptions({ strokeColor: isDark ? '#EF4444' : '#DC2626', strokeWeight: 5 });
           poly.setMap(map);
         });
         polylinesRef.current.push(...created);
@@ -263,7 +267,7 @@ export const JanRakshakMap: React.FC<JanRakshakMapProps> = ({
 
   return (
     <div
-      className="relative w-full h-full overflow-hidden bg-[#EEF2F6]"
+      className="relative w-full h-full overflow-hidden bg-page transition-colors"
       style={{ minHeight: minHeightPx }}
     >
       {showLiveGoogle ? (
@@ -296,7 +300,7 @@ export const JanRakshakMap: React.FC<JanRakshakMapProps> = ({
                 <div className="px-2 py-0.5 mb-1 rounded-md bg-slate-900 text-white text-[10px] font-semibold shadow-sm whitespace-nowrap">
                   {pickupLabel}
                 </div>
-                <div className="w-5 h-5 rounded-full bg-[#10B981] border-2 border-white shadow-md" />
+                <div className="w-5 h-5 rounded-full bg-cta border-2 border-white shadow-md" />
               </div>
             </AdvancedMarker>
 
@@ -310,17 +314,17 @@ export const JanRakshakMap: React.FC<JanRakshakMapProps> = ({
               >
                 <div className="flex flex-col items-center cursor-pointer">
                   <div
-                    className={`w-8 h-8 rounded-lg bg-white border-2 shadow-md flex items-center justify-center ${
-                      amb.status !== 'AVAILABLE' ? 'border-[#10B981]' : 'border-slate-700'
+                    className={`w-8 h-8 rounded-lg bg-surface border-2 shadow-md flex items-center justify-center ${
+                      amb.status !== 'AVAILABLE' ? 'border-cta' : 'border-active'
                     }`}
                   >
                     <Navigation
-                      className="w-4 h-4 text-[#059669]"
+                      className={`w-4 h-4 ${amb.status !== 'AVAILABLE' ? 'text-cta' : 'text-active-text'}`}
                       style={{ transform: `rotate(${amb.heading || 0}deg)` }}
                     />
                   </div>
                   {!compact && (
-                    <div className="mt-0.5 px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[9px] font-bold text-slate-900 shadow-xs whitespace-nowrap">
+                    <div className="mt-0.5 px-1.5 py-0.5 rounded bg-surface border border-subtle text-[9px] font-bold text-primary shadow-xs whitespace-nowrap">
                       {amb.unitNumber} · {amb.etaMinutes}m
                     </div>
                   )}
@@ -342,10 +346,10 @@ export const JanRakshakMap: React.FC<JanRakshakMapProps> = ({
                     <div
                       className={`w-7 h-7 rounded-full border-2 flex items-center justify-center font-extrabold text-xs shadow-sm cursor-pointer ${
                         isSel
-                          ? 'bg-[#10B981] border-[#059669] text-white'
+                          ? 'bg-active border-active text-white'
                           : h.icuBedsAvailable === 0
-                          ? 'bg-white border-red-500 text-red-600'
-                          : 'bg-white border-slate-800 text-slate-900'
+                          ? 'bg-surface border-red-500 text-red-500'
+                          : 'bg-surface border-strong text-primary'
                       }`}
                     >
                       H
@@ -357,7 +361,7 @@ export const JanRakshakMap: React.FC<JanRakshakMapProps> = ({
             {/* Road Closures */}
             {roadClosures.map((rc) => (
               <AdvancedMarker key={rc.id} position={rc.location} title={rc.label}>
-                <div className="px-2 py-0.5 rounded bg-white border border-red-500 text-red-700 text-[10px] font-bold shadow-sm whitespace-nowrap">
+                <div className="px-2 py-0.5 rounded bg-critical border border-red-500 text-critical-text text-[10px] font-bold shadow-sm whitespace-nowrap">
                   Road Closed · Rerouted
                 </div>
               </AdvancedMarker>
@@ -391,8 +395,8 @@ export const JanRakshakMap: React.FC<JanRakshakMapProps> = ({
             onClick={() => setShowTraffic((v) => !v)}
             className={`px-2 py-1.5 rounded-lg text-[10.5px] font-semibold border shadow-xs flex items-center gap-1 transition whitespace-nowrap ${
               showTraffic
-                ? 'bg-[#10B981] text-white border-[#059669]'
-                : 'bg-white/95 text-slate-700 border-[#E2E8F0] hover:bg-slate-50'
+                ? 'bg-active text-white border-active'
+                : 'bg-surface/95 text-secondary border-subtle hover:bg-surface-muted'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -402,7 +406,7 @@ export const JanRakshakMap: React.FC<JanRakshakMapProps> = ({
             <button
               type="button"
               onClick={() => setUseVectorFallback((v) => !v)}
-              className="px-2 py-1.5 rounded-lg text-[10.5px] font-semibold bg-white/95 text-slate-700 border border-[#E2E8F0] hover:bg-slate-50 shadow-xs whitespace-nowrap"
+              className="px-2 py-1.5 rounded-lg text-[10.5px] font-semibold bg-surface/95 text-secondary border border-subtle hover:bg-surface-muted shadow-xs whitespace-nowrap"
             >
               {useVectorFallback ? t.liveMaps : t.puneGrid}
             </button>

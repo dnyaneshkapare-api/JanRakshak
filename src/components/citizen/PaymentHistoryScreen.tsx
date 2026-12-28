@@ -73,7 +73,7 @@ export const PaymentHistoryScreen: React.FC<PaymentHistoryScreenProps> = ({
   ];
 
   return (
-    <div className="flex flex-col flex-1 bg-[#F8FAFC] overflow-hidden">
+    <div className="flex flex-col flex-1 bg-page overflow-hidden transition-colors">
       <AppHeader
         title={t.paymentHistoryTitle}
         subtitle={t.paymentHistorySub}
@@ -83,7 +83,7 @@ export const PaymentHistoryScreen: React.FC<PaymentHistoryScreenProps> = ({
       />
 
       {/* Filter Bar */}
-      <div className="bg-white border-b border-[#E2E8F0] px-4 py-2.5 flex items-center gap-2 shrink-0">
+      <div className="bg-surface border-b border-subtle px-4 py-2.5 flex items-center gap-2 shrink-0">
         {filterTabs.map((tab) => (
           <button
             key={tab.id}
@@ -91,14 +91,14 @@ export const PaymentHistoryScreen: React.FC<PaymentHistoryScreenProps> = ({
             onClick={() => setFilter(tab.id)}
             className={`flex-1 py-1.5 px-2 rounded-lg text-[11.5px] font-bold border transition flex items-center justify-center gap-1.5 ${
               filter === tab.id
-                ? 'bg-[#ECFDF5] border-[#10B981] text-[#065F46]'
-                : 'bg-[#F8FAFC] border-[#E2E8F0] text-slate-600 hover:bg-slate-100'
+                ? 'bg-banner border-active text-banner-text'
+                : 'bg-surface-muted border-subtle text-secondary hover:bg-banner'
             }`}
           >
             <span className="truncate">{tab.label}</span>
             <span
               className={`font-mono text-[10px] px-1.5 py-0.2 rounded ${
-                filter === tab.id ? 'bg-white text-[#059669]' : 'bg-white text-slate-500'
+                filter === tab.id ? 'bg-surface text-active-text' : 'bg-surface text-muted'
               }`}
             >
               {tab.count}
@@ -110,9 +110,9 @@ export const PaymentHistoryScreen: React.FC<PaymentHistoryScreenProps> = ({
       {/* Trips List */}
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
         {sortedDispatches.length === 0 ? (
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-8 text-center space-y-2 mt-4">
-            <Receipt className="w-8 h-8 text-slate-300 mx-auto" />
-            <p className="text-[12.5px] font-semibold text-slate-600">{t.noTripsFound}</p>
+          <div className="bg-surface border border-subtle rounded-2xl p-8 text-center space-y-2 mt-4">
+            <Receipt className="w-8 h-8 text-muted mx-auto" />
+            <p className="text-[12.5px] font-semibold text-secondary">{t.noTripsFound}</p>
           </div>
         ) : (
           sortedDispatches.map((d) => {
@@ -132,28 +132,28 @@ export const PaymentHistoryScreen: React.FC<PaymentHistoryScreenProps> = ({
             return (
               <div
                 key={d.id}
-                className="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2.5 shadow-2xs"
+                className="bg-surface border border-subtle rounded-2xl p-3.5 space-y-2.5 shadow-2xs"
               >
                 {/* Header row */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[12.5px] font-extrabold font-mono text-slate-900">
+                      <span className="text-[12.5px] font-extrabold font-mono text-primary">
                         {d.tripCode}
                       </span>
-                      <span className="text-[10.5px] font-semibold text-slate-500">
+                      <span className="text-[10.5px] font-semibold text-muted">
                         · {translateZone(language, d.zone || 'Pune City')}
                       </span>
                     </div>
-                    <div className="text-[12px] font-bold text-slate-800 truncate mt-0.5">
+                    <div className="text-[12px] font-bold text-primary truncate mt-0.5">
                       {d.pickupAddress.split(',')[0]} → {hosp?.shortName || t.hospitalBedsBtn}
                     </div>
                   </div>
                   <span
                     className={`px-2 py-0.5 rounded-md border text-[10px] font-extrabold uppercase shrink-0 inline-flex items-center gap-1 ${
                       isPaid
-                        ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#059669]'
-                        : 'bg-amber-50 border-amber-200 text-amber-800'
+                        ? 'bg-banner border-banner-border text-banner-text'
+                        : 'bg-amber-50 border-amber-300/60 text-amber-800'
                     }`}
                   >
                     {isPaid ? (
@@ -166,22 +166,22 @@ export const PaymentHistoryScreen: React.FC<PaymentHistoryScreenProps> = ({
                 </div>
 
                 {/* Vehicle & Pricing meta */}
-                <div className="flex items-center justify-between text-[11px] text-slate-600 gap-2">
+                <div className="flex items-center justify-between text-[11px] text-secondary gap-2">
                   <span className="truncate">
                     {translateVehicleType(language, vehicleType)} ·{' '}
                     {translateCareTier(language, d.fare.careTier)} ·{' '}
                     {translateOwnership(language, d.fare.ownership)}
                   </span>
-                  <span className="font-mono text-slate-500 shrink-0 tabular-nums">
+                  <span className="font-mono text-muted shrink-0 tabular-nums">
                     {d.fare.distanceKm} {t.km}
                   </span>
                 </div>
 
                 {/* 3-Step Trip Progress */}
-                <div className="p-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <div className="p-2 rounded-xl bg-surface-muted border border-subtle">
                   <div className="flex items-center justify-between text-[9.5px] mb-1.5">
-                    <span className="font-bold text-slate-700">{t.tripProgressLabel}</span>
-                    <span className="font-semibold text-[#059669]">
+                    <span className="font-bold text-secondary">{t.tripProgressLabel}</span>
+                    <span className="font-semibold text-active-text">
                       {translateStatus(language, d.status)}
                     </span>
                   </div>
@@ -194,12 +194,12 @@ export const PaymentHistoryScreen: React.FC<PaymentHistoryScreenProps> = ({
                       <div key={idx} className="space-y-1">
                         <div
                           className={`h-1.5 rounded-full ${
-                            step.active ? 'bg-[#10B981]' : 'bg-slate-200'
+                            step.active ? 'bg-active' : 'bg-subtle'
                           }`}
                         />
                         <div
                           className={`text-[9px] font-bold truncate ${
-                            step.active ? 'text-[#059669]' : 'text-slate-400'
+                            step.active ? 'text-active-text' : 'text-muted'
                           }`}
                         >
                           {step.label}
@@ -210,14 +210,14 @@ export const PaymentHistoryScreen: React.FC<PaymentHistoryScreenProps> = ({
                 </div>
 
                 {/* Fare & Action row */}
-                <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-subtle">
                   <div>
-                    <div className="text-[10px] text-slate-500 font-medium">
+                    <div className="text-[10px] text-muted font-medium">
                       {d.fare.isFree
                         ? t.freeTag
                         : `₹${d.fare.hospitalBasePayout ?? 300} + ₹${perKmRate}/${t.km}`}
                     </div>
-                    <div className="text-[15px] font-extrabold font-mono text-slate-900 tabular-nums">
+                    <div className="text-[15px] font-extrabold font-mono text-primary tabular-nums">
                       ₹{d.fare.totalPayable.toFixed(0)}
                     </div>
                   </div>
@@ -226,22 +226,22 @@ export const PaymentHistoryScreen: React.FC<PaymentHistoryScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => onSelectTripForPayment(d.id)}
-                      className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-[11.5px] font-bold text-slate-700 inline-flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-lg border border-subtle bg-surface-muted hover:bg-banner text-[11.5px] font-bold text-primary inline-flex items-center gap-1.5"
                     >
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-active-text" />
                       {t.viewDetails}
                     </button>
                   ) : hasArrived ? (
                     <button
                       type="button"
                       onClick={() => onSelectTripForPayment(d.id)}
-                      className="px-3.5 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-[11.5px] font-extrabold inline-flex items-center gap-1.5 transition"
+                      className="px-3.5 py-2 rounded-xl bg-cta hover:bg-cta-hover text-white text-[11.5px] font-extrabold inline-flex items-center gap-1.5 transition"
                     >
                       <CreditCard className="w-3.5 h-3.5" />
                       {t.payNowBtn}
                     </button>
                   ) : (
-                    <span className="text-[10px] font-semibold text-amber-700 text-right max-w-[155px] leading-tight">
+                    <span className="text-[10px] font-semibold text-amber-600 text-right max-w-[155px] leading-tight">
                       {t.paymentUnlocksOnArrival}
                     </span>
                   )}

@@ -112,11 +112,11 @@ export const LanguageThemeControls: React.FC<LanguageThemeControlsProps> = ({
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label={`Language: ${language}. Click to switch`}
-          className={`${btnSize} inline-flex items-center justify-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-slate-800 font-bold transition whitespace-nowrap`}
+          className={`${btnSize} inline-flex items-center justify-center gap-1 rounded-lg border border-subtle bg-surface-muted hover:bg-banner text-primary font-bold transition whitespace-nowrap`}
         >
           <span>{language}</span>
           <ChevronDown
-            className={`w-3 h-3 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`}
+            className={`w-3 h-3 text-muted transition-transform ${open ? 'rotate-180' : ''}`}
           />
         </button>
 
@@ -124,7 +124,7 @@ export const LanguageThemeControls: React.FC<LanguageThemeControlsProps> = ({
           <div
             role="menu"
             aria-label="Select language"
-            className="jr-lang-menu absolute right-0 mt-1.5 w-32 rounded-xl border border-[#E2E8F0] bg-white shadow-lg p-1 z-50"
+            className="jr-lang-menu absolute right-0 mt-1.5 w-32 rounded-xl border border-subtle bg-surface shadow-lg p-1 z-50"
           >
             {LANGUAGE_OPTIONS.map((opt) => {
               const active = opt.code === language;
@@ -139,15 +139,15 @@ export const LanguageThemeControls: React.FC<LanguageThemeControlsProps> = ({
                   }}
                   className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[11.5px] font-semibold transition text-left ${
                     active
-                      ? 'bg-[#ECFDF5] text-[#059669]'
-                      : 'text-slate-700 hover:bg-[#F8FAFC]'
+                      ? 'bg-banner text-banner-text border border-banner-border'
+                      : 'text-secondary hover:bg-surface-muted'
                   }`}
                 >
                   <span className="flex items-center gap-1.5">
                     <span className="font-mono font-bold text-[10.5px]">{opt.code}</span>
                     <span>{opt.name}</span>
                   </span>
-                  {active && <Check className="w-3.5 h-3.5 text-[#10B981] shrink-0" />}
+                  {active && <Check className="w-3.5 h-3.5 text-active-text shrink-0" />}
                 </button>
               );
             })}
@@ -161,7 +161,7 @@ export const LanguageThemeControls: React.FC<LanguageThemeControlsProps> = ({
         onClick={toggleTheme}
         title={theme === 'light' ? 'Light theme (click for Dark)' : 'Dark theme (click for Light)'}
         aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-        className={`${iconBtnSize} inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 transition shrink-0`}
+        className={`${iconBtnSize} inline-flex items-center justify-center rounded-lg border border-subtle bg-surface-muted hover:bg-banner transition shrink-0`}
       >
         {theme === 'light' ? (
           <Sun className="w-3.5 h-3.5 text-amber-500" />

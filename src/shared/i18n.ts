@@ -423,6 +423,13 @@ export interface Translations {
   paymentStatusCol: string;
   hospitalPayoutCol: string;
   activeRouteLabel: string;
+
+  // 60-Second Cancellation Window
+  cancelBookingLabel: string;
+  remainingWord: string;
+  cancellingBooking: string;
+  cancellationWindowClosed: string;
+  autoDispatchedNotice: string;
 }
 
 const EN: Translations = {
@@ -820,6 +827,12 @@ const EN: Translations = {
   paymentStatusCol: 'Patient Payment',
   hospitalPayoutCol: 'Hospital → Driver',
   activeRouteLabel: 'Selected Route',
+
+  cancelBookingLabel: 'Cancel Booking',
+  remainingWord: 'remaining',
+  cancellingBooking: 'Cancelling...',
+  cancellationWindowClosed: 'Ambulance dispatched — cancellation window closed',
+  autoDispatchedNotice: 'Smart Auto-Dispatch assigns the nearest available ambulance(s) automatically.',
 };
 
 const HI: Translations = {
@@ -1217,6 +1230,12 @@ const HI: Translations = {
   paymentStatusCol: 'रोगी भुगतान',
   hospitalPayoutCol: 'अस्पताल → ड्राइवर',
   activeRouteLabel: 'चयनित मार्ग',
+
+  cancelBookingLabel: 'बुकिंग रद्द करें',
+  remainingWord: 'शेष',
+  cancellingBooking: 'रद्द हो रहा है...',
+  cancellationWindowClosed: 'एम्बुलेंस डिस्पैच हो चुकी है — रद्दीकरण समय समाप्त',
+  autoDispatchedNotice: 'स्मार्ट ऑटो-डिस्पैच स्वतः नज़दीकी उपलब्ध एम्बुलेंस आवंटित करता है।',
 };
 
 const MR: Translations = {
@@ -1614,6 +1633,12 @@ const MR: Translations = {
   paymentStatusCol: 'रुग्ण पेमेंट',
   hospitalPayoutCol: 'रुग्णालय → ड्रायव्हर',
   activeRouteLabel: 'निवडलेला मार्ग',
+
+  cancelBookingLabel: 'बुकिंग रद्द करा',
+  remainingWord: 'उर्वरित',
+  cancellingBooking: 'रद्द होत आहे...',
+  cancellationWindowClosed: 'रुग्णवाहिका रवाना झाली आहे — रद्द करण्याची वेळ संपली',
+  autoDispatchedNotice: 'स्मार्ट ऑटो-डिस्पॅच आपोआप जवळची उपलब्ध रुग्णवाहिका नियुक्त करतो.',
 };
 
 export const I18N: Record<Language, Translations> = { EN, HI, MR };

@@ -441,6 +441,52 @@ async function startServer() {
     res.json(dispatch);
   });
 
+  // Cancel Dispatch within 60-second grace window
+  app.post('/api/dispatch/:id/cancel', (req, res) => {
+    const idx = state.dispatches.findIndex((d) => d.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Dispatch not found' });
+      return;
+    }
+    const dispatch = state.dispatches[idx];
+    if (dispatch.status === 'PICKED_UP' || dispatch.status === 'AT_HOSPITAL' || dispatch.status === 'COMPLETED') {
+      res.status(409).json({ error: 'Ambulance already picked up patient or completed trip.' });
+      return;
+    }
+    const elapsedMs = Date.now() - new Date(dispatch.createdAt).getTime();
+    if (elapsedMs > 65000) {
+      res.status(409).json({ error: 'Cancellation window (1 minute) has closed.' });
+      return;
+    }
+
+    // Release assigned ambulance(s)
+    for (const ambId of dispatch.assignedAmbulanceIds) {
+      const amb = state.ambulances.find((a) => a.id === ambId);
+      if (amb) {
+        amb.status = 'AVAILABLE';
+        amb.activeDispatchId = null;
+      }
+    }
+
+    // Release soft-locked hospital bed
+    releaseBed(dispatch.hospitalId, dispatch.reservedBedType);
+
+    // Remove cancelled dispatch
+    state.dispatches.splice(idx, 1);
+
+    addLog(
+      'DISPATCH_CANCELLED',
+      dispatch.patientName || 'Citizen',
+      `${dispatch.tripCode} cancelled within 60-second window. Released ${dispatch.assignedAmbulanceIds.join(', ')} and ${dispatch.reservedBedCode}.`,
+      'warning',
+      { dispatchId: dispatch.id, ambulanceId: dispatch.primaryAmbulanceId, hospitalId: dispatch.hospitalId }
+    );
+
+    persist();
+    broadcastSnapshot();
+    res.json({ cancelled: true, dispatchId: dispatch.id });
+  });
+
   // Update Dispatch Status (Operator / Testing transitions)
   app.post('/api/dispatch/:id/status', (req, res) => {
     const dispatch = state.dispatches.find((d) => d.id === req.params.id);

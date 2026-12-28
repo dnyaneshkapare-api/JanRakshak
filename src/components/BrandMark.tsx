@@ -7,7 +7,7 @@ interface BrandMarkProps {
 }
 
 /**
- * JanRakshak clean six-pointed Star of Life (emerald-to-cyan gradient)
+ * JanRakshak clean six-pointed Star of Life (crimson-to-royal-blue gradient)
  * with centered GPS pin + ambulance over subtle radar rings (no embedded text).
  */
 export const BrandMark: React.FC<BrandMarkProps> = ({
@@ -24,11 +24,11 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
       {showRadar && (
         <>
           <span
-            className="jr-radar-ring absolute inset-0 rounded-full border border-emerald-400/40"
+            className="jr-radar-ring absolute inset-0 rounded-full border border-red-500/40"
             aria-hidden="true"
           />
           <span
-            className="absolute inset-1 rounded-full bg-emerald-500/8"
+            className="absolute inset-1 rounded-full bg-blue-500/10"
             aria-hidden="true"
           />
         </>
@@ -43,8 +43,8 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
       >
         <defs>
           <linearGradient id="jrStarGrad" x1="12" y1="8" x2="68" y2="72" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#10B981" />
-            <stop offset="100%" stopColor="#06B6D4" />
+            <stop offset="0%" stopColor="#DC2626" />
+            <stop offset="100%" stopColor="#1D4ED8" />
           </linearGradient>
         </defs>
         {/* Six-pointed Star of Life silhouette */}
@@ -61,8 +61,8 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
         />
         {/* Crisp speeding ambulance icon inside pin */}
         <g transform="translate(31.5, 30)">
-          <rect x="1.5" y="4" width="10.5" height="7" rx="1.5" fill="#10B981" />
-          <path d="M12 5.8H14.6L16.5 8.5V11H12V5.8Z" fill="#059669" />
+          <rect x="1.5" y="4" width="10.5" height="7" rx="1.5" fill="#DC2626" />
+          <path d="M12 5.8H14.6L16.5 8.5V11H12V5.8Z" fill="#1D4ED8" />
           <rect x="5.6" y="5.5" width="2" height="4" rx="0.5" fill="#FFFFFF" />
           <rect x="4.6" y="6.5" width="4" height="2" rx="0.5" fill="#FFFFFF" />
           <circle cx="4.8" cy="11.6" r="1.5" fill="#0F172A" />

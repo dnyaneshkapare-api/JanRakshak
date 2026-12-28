@@ -26,7 +26,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   const t = I18N[language];
   return (
     <header
-      className={`sticky top-0 z-30 flex items-center justify-between gap-2 bg-white/95 backdrop-blur-sm border-b border-[#E2E8F0] px-3 ${
+      className={`sticky top-0 z-30 flex items-center justify-between gap-2 bg-surface/95 backdrop-blur-sm border-b border-subtle px-3 ${
         compact ? 'py-2' : 'py-2.5'
       }`}
     >
@@ -36,17 +36,17 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             type="button"
             onClick={onBack}
             aria-label={t.back}
-            className="min-h-[40px] min-w-[36px] -ml-1 flex items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 active:scale-95 transition"
+            className="min-h-[40px] min-w-[36px] -ml-1 flex items-center justify-center rounded-lg text-secondary hover:bg-surface-muted active:scale-95 transition"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
         )}
         <div className="min-w-0">
-          <h1 className="text-[14px] font-bold text-slate-900 leading-tight truncate">
+          <h1 className="text-[14px] font-bold text-primary leading-tight truncate">
             {title}
           </h1>
           {subtitle && (
-            <p className="text-[10px] font-medium text-slate-500 leading-tight truncate mt-0.5">
+            <p className="text-[10px] font-medium text-muted leading-tight truncate mt-0.5">
               {subtitle}
             </p>
           )}

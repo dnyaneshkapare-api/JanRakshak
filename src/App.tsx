@@ -41,6 +41,7 @@ export default function App() {
     payDriverFromHospital,
     updateHospitalBeds,
     updateDocVerification,
+    cancelDispatch,
     triggerSim,
   } = useJanRakshakState();
 
@@ -129,9 +130,9 @@ export default function App() {
       <>
         {quotaBanner}
         <MobileFrame>
-          <div className="flex flex-col flex-1 items-center justify-center p-6 text-center bg-white">
-            <div className="w-10 h-10 rounded-full border-3 border-[#ECFDF5] border-t-[#10B981] animate-spin mb-3" />
-            <p className="text-[13px] font-semibold text-slate-700">{t.loadingDispatch}</p>
+          <div className="flex flex-col flex-1 items-center justify-center p-6 text-center bg-surface">
+            <div className="w-10 h-10 rounded-full border-3 border-banner border-t-cta animate-spin mb-3" />
+            <p className="text-[13px] font-semibold text-secondary">{t.loadingDispatch}</p>
           </div>
         </MobileFrame>
       </>
@@ -143,13 +144,13 @@ export default function App() {
       <>
         {quotaBanner}
         <MobileFrame>
-          <div className="flex flex-col flex-1 items-center justify-center p-6 text-center bg-white gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center text-red-600 text-lg font-extrabold">
+          <div className="flex flex-col flex-1 items-center justify-center p-6 text-center bg-surface gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-critical border border-red-300/70 flex items-center justify-center text-critical-text text-lg font-extrabold">
               !
             </div>
             <div>
-              <h2 className="text-[15px] font-extrabold text-slate-900">{t.serverUnreachable}</h2>
-              <p className="text-[12px] text-slate-500 mt-1">
+              <h2 className="text-[15px] font-extrabold text-primary">{t.serverUnreachable}</h2>
+              <p className="text-[12px] text-muted mt-1">
                 {error || t.serverUnreachableSub}
               </p>
             </div>
@@ -157,14 +158,14 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => void refetch()}
-                className="w-full py-2.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-[13px] font-bold transition"
+                className="w-full py-2.5 rounded-xl bg-cta hover:bg-cta-hover text-white text-[13px] font-bold transition"
               >
                 {t.retryConnection}
               </button>
               <button
                 type="button"
                 onClick={() => setGlobalOfflineOpen(true)}
-                className="w-full py-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-slate-700 text-[12px] font-semibold hover:bg-slate-100 transition"
+                className="w-full py-2.5 rounded-xl border border-subtle bg-surface-muted text-primary text-[12px] font-semibold hover:bg-banner transition"
               >
                 {t.openOfflineDir}
               </button>
@@ -334,6 +335,11 @@ export default function App() {
               setCitizenView('payment');
             }}
             onSendMessage={(text) => sendMessage(activeDispatch.id, 'citizen', text)}
+            onCancel={async (dispatchId) => {
+              await cancelDispatch(dispatchId);
+              setActiveDispatchId(null);
+              setCitizenView('home');
+            }}
           />
         )}
 

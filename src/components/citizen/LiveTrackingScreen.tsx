@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Building2,
   ChevronRight,
+  Clock,
   MessageSquare,
   PhoneCall,
   Send,
@@ -44,7 +45,17 @@ interface LiveTrackingScreenProps {
   onOpenHospitals: () => void;
   onOpenProfile: () => void;
   onOpenPayment: () => void;
+  onCancel: (dispatchId: string) => Promise<void>;
   onSendMessage: (text: string) => Promise<void>;
+}
+
+const CANCEL_WINDOW_SECONDS = 60;
+
+function formatCountdown(secs: number): string {
+  const clamped = Math.max(0, secs);
+  const mm = String(Math.floor(clamped / 60)).padStart(2, '0');
+  const ss = String(clamped % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
 }
 
 export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
@@ -61,12 +72,54 @@ export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
   onOpenHospitals,
   onOpenProfile,
   onOpenPayment,
+  onCancel,
   onSendMessage,
 }) => {
   const t = I18N[language];
   const [chatOpen, setChatOpen] = useState(false);
   const [chatText, setChatText] = useState('');
   const [shareToast, setShareToast] = useState('');
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState('');
+
+  const computeRemaining = () => {
+    const createdMs = new Date(dispatch.createdAt).getTime();
+    if (!Number.isFinite(createdMs)) return 0;
+    const elapsed = Math.floor((Date.now() - createdMs) / 1000);
+    return Math.max(0, CANCEL_WINDOW_SECONDS - elapsed);
+  };
+
+  const [secondsLeft, setSecondsLeft] = useState<number>(() => computeRemaining());
+
+  useEffect(() => {
+    setSecondsLeft(computeRemaining());
+    const id = window.setInterval(() => {
+      const next = computeRemaining();
+      setSecondsLeft(next);
+      if (next <= 0) {
+        window.clearInterval(id);
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch.id, dispatch.createdAt]);
+
+  const canCancelStatus =
+    dispatch.status === 'EN_ROUTE' || dispatch.status === 'ASSIGNED';
+  const showCancelButton = canCancelStatus && secondsLeft > 0;
+
+  const handleCancelBooking = async () => {
+    if (!showCancelButton || cancelling) return;
+    setCancelling(true);
+    setCancelError('');
+    try {
+      await onCancel(dispatch.id);
+    } catch (err) {
+      setCancelError(err instanceof Error ? err.message : t.serverUnreachable);
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   const handleShare = async () => {
     const shareMsg = `${t.appName} (${dispatch.tripCode}): ${ambulance?.id || ''} → ${hospital?.name || ''}. ETA ${dispatch.leg1EtaMinutes} ${t.min}.`;
@@ -96,7 +149,7 @@ export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
       : 0;
 
   return (
-    <div className="flex flex-col flex-1 h-full min-h-0 bg-white overflow-hidden relative">
+    <div className="flex flex-col flex-1 h-full min-h-0 bg-surface overflow-hidden relative transition-colors">
       <AppHeader
         title={`${t.enRouteTitle} (${currentEta} ${t.min})`}
         subtitle={`${dispatch.tripCode} · ${dispatch.rerouted ? t.reroutedSub : t.bypassingCongestionSub}`}
@@ -126,25 +179,25 @@ export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
 
         {/* Route Leg Pills */}
         <div className="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
-          <div className="bg-white/95 border border-[#E2E8F0] rounded-lg px-2.5 py-1 shadow-xs text-[10.5px] font-bold text-slate-800 tabular-nums">
+          <div className="bg-surface/95 border border-subtle rounded-lg px-2.5 py-1 shadow-xs text-[10.5px] font-bold text-primary tabular-nums">
             {t.leg1Label}: {dispatch.leg1DistanceKm} {t.km} · {dispatch.leg1EtaMinutes} {t.min}
           </div>
-          <div className="bg-white/95 border border-[#A7F3D0] rounded-lg px-2.5 py-1 shadow-xs text-[10.5px] font-bold text-[#059669] tabular-nums">
+          <div className="bg-banner/95 border border-banner-border rounded-lg px-2.5 py-1 shadow-xs text-[10.5px] font-bold text-banner-text tabular-nums">
             {t.leg2Label}: {dispatch.leg2DistanceKm} {t.km} · {dispatch.leg2EtaMinutes} {t.min}
           </div>
         </div>
       </div>
 
       {/* Simplified Bottom Driver & Trip Status Card */}
-      <div className="bg-white border-t border-[#E2E8F0] px-4 pt-3 pb-3.5 space-y-2.5 shadow-[0_-6px_20px_rgba(15,23,42,0.06)] max-h-[50dvh] md:max-h-none overflow-y-auto shrink-0">
+      <div className="bg-surface border-t border-subtle px-4 pt-3 pb-3.5 space-y-2.5 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] max-h-[52dvh] md:max-h-none overflow-y-auto shrink-0 transition-colors">
         {shareToast && (
-          <div className="p-2 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[11px] font-semibold text-[#065F46] text-center">
+          <div className="p-2 rounded-lg bg-banner border border-banner-border text-[11px] font-semibold text-banner-text text-center">
             {shareToast}
           </div>
         )}
 
         {dispatch.rerouted && dispatch.rerouteReason && (
-          <div className="p-2 rounded-lg bg-red-50 border border-red-200 text-[11px] font-semibold text-red-700 flex items-center gap-1.5">
+          <div className="p-2 rounded-lg bg-critical border border-red-300/60 text-[11px] font-semibold text-critical-text flex items-center gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">{dispatch.rerouteReason}</span>
           </div>
@@ -157,22 +210,22 @@ export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
               src={ambulance?.driverAvatar}
               alt={ambulance?.driverName || t.assignedDriver}
               fallbackText={ambulance?.driverName || 'DR'}
-              className="w-11 h-11 rounded-full object-cover border border-[#E2E8F0] shrink-0"
+              className="w-11 h-11 rounded-full object-cover border border-subtle shrink-0"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-[13.5px] font-extrabold text-slate-900 truncate">
+                <span className="text-[13.5px] font-extrabold text-primary truncate">
                   {ambulance?.driverName || t.assignedDriver}
                 </span>
-                <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-slate-700 tabular-nums">
+                <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-secondary tabular-nums">
                   <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                   {ambulance?.driverRating || 4.9}
                 </span>
               </div>
-              <div className="text-[10.5px] text-slate-500 font-mono truncate">
+              <div className="text-[10.5px] text-muted font-mono truncate">
                 {ambulance?.id} · {ambulance?.vehiclePlate}
               </div>
-              <div className="text-[10.5px] font-semibold text-[#059669] truncate">
+              <div className="text-[10.5px] font-semibold text-active-text truncate">
                 {translateVehicleType(language, ambulance?.vehicleType || 'Small Van')} ·{' '}
                 {translateCareTier(language, ambulance?.careTier || 'Standard')} ·{' '}
                 {ambulance?.ownership === 'Private'
@@ -186,17 +239,17 @@ export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
             type="button"
             onClick={() => setChatOpen(true)}
             aria-label={t.messageEmtTitle}
-            className="w-9 h-9 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-slate-700 flex items-center justify-center transition shrink-0"
+            className="w-9 h-9 rounded-xl border border-subtle bg-surface-muted hover:bg-banner text-secondary flex items-center justify-center transition shrink-0"
           >
             <MessageSquare className="w-4 h-4" />
           </button>
         </div>
 
         {/* Clean 3-Step Visual Progress Bar */}
-        <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+        <div className="p-2.5 rounded-xl bg-surface-muted border border-subtle">
           <div className="flex items-center justify-between text-[10.5px] mb-2">
-            <span className="font-bold text-slate-900">{t.dispatchStatusLabel}</span>
-            <span className="font-semibold text-[#059669]">
+            <span className="font-bold text-primary">{t.dispatchStatusLabel}</span>
+            <span className="font-semibold text-active-text">
               {translateStatus(language, dispatch.status)}
             </span>
           </div>
@@ -209,12 +262,12 @@ export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
               <div key={idx} className="space-y-1">
                 <div
                   className={`h-1.5 rounded-full transition-colors ${
-                    s.active ? 'bg-[#10B981]' : 'bg-slate-200'
+                    s.active ? 'bg-active' : 'bg-subtle'
                   }`}
                 />
                 <div
                   className={`text-[10px] font-bold truncate ${
-                    s.active ? 'text-[#059669]' : 'text-slate-400'
+                    s.active ? 'text-active-text' : 'text-muted'
                   }`}
                 >
                   {s.label}
@@ -228,37 +281,62 @@ export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
         <button
           type="button"
           onClick={onOpenHospitals}
-          className="w-full p-2.5 rounded-xl border border-[#E2E8F0] hover:border-[#10B981] bg-white flex items-center justify-between text-left transition"
+          className="w-full p-2.5 rounded-xl border border-subtle hover:border-active bg-surface flex items-center justify-between text-left transition"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <Building2 className="w-4 h-4 text-[#059669] shrink-0" />
+            <Building2 className="w-4 h-4 text-active-text shrink-0" />
             <div className="min-w-0">
-              <div className="text-[12px] font-bold text-slate-900 truncate">
+              <div className="text-[12px] font-bold text-primary truncate">
                 {hospital?.name || t.hospitalBedsBtn} · {dispatch.reservedBedCode}
               </div>
-              <div className="text-[10.5px] text-slate-500 tabular-nums truncate">
+              <div className="text-[10.5px] text-muted tabular-nums truncate">
                 {t.icuLabel}: {hospital?.icuBedsAvailable ?? 0} · {t.generalLabel}: {hospital?.generalBedsAvailable ?? 0} ·{' '}
                 {translateInsurance(language, hospital?.insuranceAccepted || 'Cashless')}
               </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+          <ChevronRight className="w-4 h-4 text-muted shrink-0" />
         </button>
 
         {/* Primary Action */}
         <a
           href={`tel:${ambulance?.driverPhone || '108'}`}
-          className="w-full min-h-[44px] bg-[#10B981] hover:bg-[#059669] text-white font-bold text-[12.5px] rounded-xl flex items-center justify-center gap-2 transition"
+          className="w-full min-h-[44px] bg-cta hover:bg-cta-hover text-white font-bold text-[12.5px] rounded-xl flex items-center justify-center gap-2 transition"
         >
           <PhoneCall className="w-4 h-4" />
           {t.callAmbulanceDriver}
         </a>
 
+        {/* 1-Minute (60-Second) Cancellation Countdown Control */}
+        {cancelError && (
+          <p className="text-[11px] font-semibold text-cta text-center">{cancelError}</p>
+        )}
+        {showCancelButton ? (
+          <button
+            type="button"
+            disabled={cancelling}
+            onClick={handleCancelBooking}
+            className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-red-300/80 bg-critical hover:opacity-90 disabled:opacity-60 text-critical-text text-[12px] font-extrabold flex items-center justify-center gap-2 transition tabular-nums"
+          >
+            <Clock className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {cancelling
+                ? t.cancellingBooking
+                : `${t.cancelBookingLabel} (${formatCountdown(secondsLeft)} ${t.remainingWord})`}
+            </span>
+          </button>
+        ) : (
+          <div className="w-full py-2 px-3 rounded-xl bg-surface-muted border border-subtle text-[11px] font-semibold text-muted text-center flex items-center justify-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 shrink-0" />
+            <span>{t.cancellationWindowClosed}</span>
+          </div>
+        )}
+
         <div className="grid grid-cols-3 gap-1.5">
           <button
             type="button"
             onClick={handleShare}
-            className="py-2 px-1.5 rounded-lg border border-[#E2E8F0] text-[10px] font-bold text-slate-700 hover:bg-[#F8FAFC] flex items-center justify-center gap-1 truncate"
+            className="py-2 px-1.5 rounded-lg border border-subtle bg-surface-muted text-[10px] font-bold text-primary hover:bg-banner flex items-center justify-center gap-1 truncate"
           >
             <Share2 className="w-3 h-3 shrink-0" />
             <span className="truncate">{t.shareEta}</span>
@@ -266,14 +344,14 @@ export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
           <button
             type="button"
             onClick={onOpenProfile}
-            className="py-2 px-1.5 rounded-lg border border-[#E2E8F0] text-[10px] font-bold text-slate-700 hover:bg-[#F8FAFC] flex items-center justify-center gap-1 truncate"
+            className="py-2 px-1.5 rounded-lg border border-subtle bg-surface-muted text-[10px] font-bold text-primary hover:bg-banner flex items-center justify-center gap-1 truncate"
           >
             <UserRound className="w-3 h-3 shrink-0" />
             <span className="truncate">{t.medInfo}</span>
           </button>
           <a
             href="tel:108"
-            className="py-2 px-1.5 rounded-lg border border-red-200 bg-red-50 text-[10px] font-bold text-red-700 flex items-center justify-center gap-1 truncate"
+            className="py-2 px-1.5 rounded-lg border border-red-300/60 bg-critical text-[10px] font-bold text-critical-text flex items-center justify-center gap-1 truncate"
           >
             <AlertTriangle className="w-3 h-3 shrink-0" />
             <span className="truncate">{t.sos108}</span>
@@ -284,12 +362,12 @@ export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
           <button
             type="button"
             onClick={onOpenPayment}
-            className="w-full py-2.5 px-3 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[12px] font-extrabold text-[#059669] hover:bg-emerald-100/70 transition"
+            className="w-full py-2.5 px-3 rounded-xl bg-banner border border-active text-[12px] font-extrabold text-banner-text hover:opacity-90 transition"
           >
             {t.hospitalReachedPayment}
           </button>
         ) : (
-          <div className="w-full py-2 px-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[11px] font-medium text-slate-500 text-center">
+          <div className="w-full py-2 px-3 rounded-xl bg-surface-muted border border-subtle text-[11px] font-medium text-muted text-center">
             {t.paymentUnlocksOnArrival}
           </div>
         )}
@@ -297,14 +375,14 @@ export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
 
       {/* Message EMT Drawer */}
       {chatOpen && (
-        <div className="absolute inset-0 z-50 bg-black/40 flex flex-col justify-end">
-          <div className="bg-white rounded-t-3xl p-4 h-[62%] flex flex-col">
-            <div className="flex items-center justify-between pb-2.5 border-b border-[#E2E8F0]">
+        <div className="absolute inset-0 z-50 bg-black/50 flex flex-col justify-end">
+          <div className="bg-surface border-t border-subtle rounded-t-3xl p-4 h-[62%] flex flex-col">
+            <div className="flex items-center justify-between pb-2.5 border-b border-subtle">
               <div>
-                <h3 className="text-[14px] font-bold text-slate-900">
+                <h3 className="text-[14px] font-bold text-primary">
                   {t.messageEmtTitle} · {ambulance?.driverName}
                 </h3>
-                <p className="text-[10.5px] text-slate-500">
+                <p className="text-[10.5px] text-muted">
                   {ambulance?.id} · {t.liveSyncSub}
                 </p>
               </div>
@@ -312,7 +390,7 @@ export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
                 type="button"
                 onClick={() => setChatOpen(false)}
                 aria-label={t.close}
-                className="p-1.5 rounded-lg hover:bg-slate-100"
+                className="p-1.5 rounded-lg hover:bg-surface-muted text-secondary"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -326,8 +404,8 @@ export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
                   <div
                     className={`max-w-[82%] px-3 py-2 rounded-xl text-[12px] ${
                       m.sender === 'citizen'
-                        ? 'bg-[#10B981] text-white'
-                        : 'bg-[#F1F5F9] text-slate-800'
+                        ? 'bg-active text-white'
+                        : 'bg-surface-muted border border-subtle text-primary'
                     }`}
                   >
                     <p>{m.text}</p>
@@ -336,17 +414,17 @@ export const LiveTrackingScreen: React.FC<LiveTrackingScreenProps> = ({
                 </div>
               ))}
             </div>
-            <form onSubmit={handleChatSubmit} className="flex gap-2 pt-2 border-t border-[#E2E8F0]">
+            <form onSubmit={handleChatSubmit} className="flex gap-2 pt-2 border-t border-subtle">
               <input
                 type="text"
                 value={chatText}
                 onChange={(e) => setChatText(e.target.value)}
                 placeholder={t.chatPlaceholder}
-                className="flex-1 px-3 py-2 rounded-xl border border-[#E2E8F0] text-[12.5px] focus:border-[#10B981] focus:outline-none"
+                className="flex-1 px-3 py-2 rounded-xl border border-subtle bg-surface text-primary text-[12.5px] focus:border-active focus:outline-none"
               />
               <button
                 type="submit"
-                className="w-10 h-10 rounded-xl bg-[#10B981] text-white flex items-center justify-center shrink-0"
+                className="w-10 h-10 rounded-xl bg-active text-white flex items-center justify-center shrink-0"
               >
                 <Send className="w-4 h-4" />
               </button>

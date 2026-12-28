@@ -19,7 +19,7 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
   if (!src || failed) {
     return (
       <div
-        className={`flex items-center justify-center bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] font-bold text-xs shrink-0 ${className}`}
+        className={`flex items-center justify-center bg-banner border border-banner-border text-banner-text font-bold text-xs shrink-0 ${className}`}
         aria-label={alt}
       >
         {fallbackText ? fallbackText.slice(0, 2).toUpperCase() : <User className="w-4 h-4" />}

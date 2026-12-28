@@ -266,6 +266,7 @@ export type ComplianceEventType =
   | 'DRIVER_AVAILABILITY_CHANGED'
   | 'ROUTE_OPTIMIZED'
   | 'OPERATOR_REGISTERED'
+  | 'DISPATCH_CANCELLED'
   | 'TRIP_COMPLETED';
 
 export interface ComplianceLogEntry {

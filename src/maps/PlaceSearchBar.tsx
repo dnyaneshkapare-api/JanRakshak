@@ -43,8 +43,8 @@ export const PlaceSearchBar: React.FC<PlaceSearchBarProps> = ({
 
   return (
     <div className="relative">
-      <div className="flex items-center gap-2 bg-white border border-[#E2E8F0] rounded-xl px-3 py-2 shadow-sm focus-within:border-[#10B981]">
-        <Search className="w-4 h-4 text-[#10B981] shrink-0" />
+      <div className="flex items-center gap-2 bg-surface border border-subtle rounded-xl px-3 py-2 shadow-sm focus-within:border-active transition-colors">
+        <Search className="w-4 h-4 text-active-text shrink-0" />
         <input
           type="text"
           value={value}
@@ -55,21 +55,21 @@ export const PlaceSearchBar: React.FC<PlaceSearchBarProps> = ({
             setOpen(true);
           }}
           placeholder={placeholder}
-          className="w-full text-[13px] font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none bg-transparent"
+          className="w-full text-[13px] font-medium text-primary placeholder:text-muted focus:outline-none bg-transparent"
         />
         <button
           type="button"
           onClick={onLocateMe}
           title="Use Current Location"
           aria-label="Use Current Location"
-          className="min-w-[32px] min-h-[32px] rounded-lg bg-[#ECFDF5] text-[#059669] hover:bg-[#D1FAE5] flex items-center justify-center shrink-0 transition"
+          className="min-w-[32px] min-h-[32px] rounded-lg bg-banner text-active-text border border-banner-border hover:opacity-90 flex items-center justify-center shrink-0 transition"
         >
           <LocateFixed className="w-4 h-4" />
         </button>
       </div>
 
       {open && (
-        <ul className="absolute left-0 right-0 mt-1.5 bg-white border border-[#E2E8F0] rounded-xl shadow-lg max-h-48 overflow-y-auto z-40 divide-y divide-slate-100">
+        <ul className="absolute left-0 right-0 mt-1.5 bg-surface border border-subtle rounded-xl shadow-lg max-h-48 overflow-y-auto z-40 divide-y divide-subtle">
           {filtered.map((preset) => (
             <li key={preset.label}>
               <button
@@ -79,14 +79,14 @@ export const PlaceSearchBar: React.FC<PlaceSearchBarProps> = ({
                   onSelectPlace(preset);
                   setOpen(false);
                 }}
-                className="w-full text-left px-3 py-2.5 hover:bg-[#ECFDF5] active:bg-[#ECFDF5] flex items-start gap-2 transition"
+                className="w-full text-left px-3 py-2.5 hover:bg-banner active:bg-banner flex items-start gap-2 transition"
               >
-                <MapPin className="w-3.5 h-3.5 text-[#10B981] shrink-0 mt-0.5" />
+                <MapPin className="w-3.5 h-3.5 text-active-text shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <div className="text-[12px] font-semibold text-slate-900 truncate">
+                  <div className="text-[12px] font-semibold text-primary truncate">
                     {preset.label}
                   </div>
-                  <div className="text-[10px] text-slate-500">{preset.area} · Pune</div>
+                  <div className="text-[10px] text-muted">{preset.area} · Pune</div>
                 </div>
               </button>
             </li>

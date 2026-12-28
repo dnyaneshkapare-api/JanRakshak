@@ -147,6 +147,17 @@ export function useJanRakshakState() {
     return (await res.json()) as ActiveDispatch;
   }, []);
 
+  const cancelDispatch = useCallback(async (dispatchId: string) => {
+    const res = await fetch(`/api/dispatch/${dispatchId}/cancel`, {
+      method: 'POST',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'Cancellation window closed' }));
+      throw new Error(err.error || 'Cancellation window closed');
+    }
+    return res.json() as Promise<{ cancelled: boolean; dispatchId: string }>;
+  }, []);
+
   const updateDispatchStatus = useCallback(
     async (dispatchId: string, status: ActiveDispatch['status']) => {
       const res = await fetch(`/api/dispatch/${dispatchId}/status`, {
@@ -332,6 +343,7 @@ export function useJanRakshakState() {
     clearIncomingAlert: () => setIncomingAlert(null),
     refetch: fetchBootstrap,
     bookDispatch,
+    cancelDispatch,
     selectHospital,
     updateDispatchStatus,
     declineDispatch,

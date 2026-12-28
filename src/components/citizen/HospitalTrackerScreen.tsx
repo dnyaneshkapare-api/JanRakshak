@@ -74,7 +74,7 @@ export const HospitalTrackerScreen: React.FC<HospitalTrackerScreenProps> = ({
   };
 
   return (
-    <div className="flex flex-col flex-1 bg-white overflow-hidden">
+    <div className="flex flex-col flex-1 bg-surface overflow-hidden transition-colors">
       <AppHeader
         title={t.hospitalTracker}
         subtitle={t.hospitalSub}
@@ -83,38 +83,38 @@ export const HospitalTrackerScreen: React.FC<HospitalTrackerScreenProps> = ({
         onLanguageChange={onLanguageChange}
       />
 
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 bg-page">
         {/* Search Bar */}
         <div className="flex items-center gap-2">
-          <div className="flex-1 flex items-center gap-2 px-3 py-2 border border-[#E2E8F0] rounded-xl bg-white focus-within:border-[#10B981]">
-            <Search className="w-4 h-4 text-slate-400 shrink-0" />
+          <div className="flex-1 flex items-center gap-2 px-3 py-2 border border-subtle rounded-xl bg-surface focus-within:border-active transition-colors">
+            <Search className="w-4 h-4 text-muted shrink-0" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.searchHospitalsPlaceholder}
-              className="w-full text-[13px] focus:outline-none"
+              className="w-full text-[13px] bg-transparent text-primary placeholder:text-muted focus:outline-none"
             />
           </div>
           <button
             type="button"
             aria-label={t.searchHospitalsPlaceholder}
-            className="w-10 h-10 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white flex items-center justify-center shrink-0"
+            className="w-10 h-10 rounded-xl bg-active hover:opacity-90 text-white flex items-center justify-center shrink-0"
           >
             <Search className="w-4 h-4" />
           </button>
         </div>
 
         {/* Live Sync Banner */}
-        <div className="p-2.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center gap-2 text-[11px] font-medium text-[#065F46]">
-          <Building2 className="w-4 h-4 text-[#059669] shrink-0" />
+        <div className="p-2.5 rounded-xl bg-banner border border-banner-border flex items-center gap-2 text-[11px] font-medium text-banner-text">
+          <Building2 className="w-4 h-4 text-active-text shrink-0" />
           <span>
             {t.liveHospitalBanner} ({activeDispatch?.priority.level || 'P5'}{' '}
             {translatePriorityLabel(language, activeDispatch?.priority.label || 'Critical')})
           </span>
         </div>
 
-        <h2 className="text-[12.5px] font-bold text-slate-900 pt-0.5">
+        <h2 className="text-[12.5px] font-bold text-primary pt-0.5">
           {t.recommendedHospitalsHeading}
         </h2>
 
@@ -125,17 +125,17 @@ export const HospitalTrackerScreen: React.FC<HospitalTrackerScreenProps> = ({
             const isRecommended = idx === 0;
             const badge =
               h.icuBedsAvailable === 0
-                ? { label: t.icuFullBadge, cls: 'bg-red-600 text-white' }
+                ? { label: t.icuFullBadge, cls: 'bg-critical text-critical-text border border-red-300/60' }
                 : h.icuBedsAvailable <= 4
                 ? { label: t.limitedBedsBadge, cls: 'bg-amber-500 text-white' }
-                : { label: t.highAvailBadge, cls: 'bg-[#10B981] text-white' };
+                : { label: t.highAvailBadge, cls: 'bg-active text-white' };
 
             const insColor =
               h.insuranceAccepted === 'Self-Pay'
-                ? 'text-red-700'
+                ? 'text-critical-text'
                 : h.insuranceAccepted === 'Cashless'
-                ? 'text-[#059669]'
-                : 'text-slate-700';
+                ? 'text-active-text'
+                : 'text-secondary';
 
             return (
               <button
@@ -144,22 +144,22 @@ export const HospitalTrackerScreen: React.FC<HospitalTrackerScreenProps> = ({
                 onClick={() => setSelectedId(h.id)}
                 className={`w-full text-left rounded-2xl p-3.5 transition ${
                   isSelected
-                    ? 'border-2 border-[#10B981] bg-[#ECFDF5]/35 shadow-sm'
-                    : 'border border-[#E2E8F0] bg-white hover:border-slate-300'
+                    ? 'border-2 border-active bg-banner/70 shadow-sm'
+                    : 'border border-subtle bg-surface hover:border-strong'
                 }`}
               >
                 {isRecommended && (
-                  <div className="flex items-center gap-1 text-[10.5px] font-bold text-[#059669] mb-1">
-                    <Star className="w-3 h-3 fill-[#10B981] text-[#10B981]" />
+                  <div className="flex items-center gap-1 text-[10.5px] font-bold text-active-text mb-1">
+                    <Star className="w-3 h-3 fill-current" />
                     {t.recommended}
                   </div>
                 )}
 
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-[14px] font-extrabold text-slate-900 leading-tight">
+                  <h3 className="text-[14px] font-extrabold text-primary leading-tight">
                     {h.name}
                   </h3>
-                  <span className="text-[11px] font-medium text-slate-500 whitespace-nowrap tabular-nums">
+                  <span className="text-[11px] font-medium text-muted whitespace-nowrap tabular-nums">
                     {distanceKm} {t.km} · {etaMin} {t.min}
                   </span>
                 </div>
@@ -168,10 +168,10 @@ export const HospitalTrackerScreen: React.FC<HospitalTrackerScreenProps> = ({
                   <span
                     className={`text-[12px] font-bold tabular-nums ${
                       h.icuBedsAvailable === 0
-                        ? 'text-red-600'
+                        ? 'text-cta'
                         : h.icuBedsAvailable <= 4
-                        ? 'text-amber-600'
-                        : 'text-[#059669]'
+                        ? 'text-amber-500'
+                        : 'text-active-text'
                     }`}
                   >
                     {t.icuBedsLabel}: {h.icuBedsAvailable} {t.available}
@@ -181,7 +181,7 @@ export const HospitalTrackerScreen: React.FC<HospitalTrackerScreenProps> = ({
                   </span>
                 </div>
 
-                <div className="text-[11.5px] text-slate-700 mt-1 tabular-nums">
+                <div className="text-[11.5px] text-secondary mt-1 tabular-nums">
                   {t.generalBedsLabel}: {h.generalBedsAvailable} {t.available}
                 </div>
 
@@ -193,7 +193,7 @@ export const HospitalTrackerScreen: React.FC<HospitalTrackerScreenProps> = ({
                 </div>
 
                 {isSelected && (
-                  <div className="mt-2 pt-2 border-t border-[#A7F3D0] flex items-center gap-1.5 text-[11px] font-bold text-[#059669]">
+                  <div className="mt-2 pt-2 border-t border-banner-border flex items-center gap-1.5 text-[11px] font-bold text-active-text">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     <span>{t.selectedBedReserved}</span>
                   </div>
@@ -205,26 +205,26 @@ export const HospitalTrackerScreen: React.FC<HospitalTrackerScreenProps> = ({
       </div>
 
       {/* Bottom CTAs */}
-      <div className="sticky bottom-0 p-3.5 bg-white border-t border-[#E2E8F0] space-y-2">
-        <p className="text-[10.5px] text-center text-slate-500">
+      <div className="sticky bottom-0 p-3.5 bg-surface border-t border-subtle space-y-2">
+        <p className="text-[10.5px] text-center text-muted">
           {t.autoReserveNote}
         </p>
         <button
           type="button"
           disabled={saving}
           onClick={handleConfirm}
-          className="w-full min-h-[48px] bg-[#10B981] hover:bg-[#059669] text-white rounded-xl flex flex-col items-center justify-center transition"
+          className="w-full min-h-[48px] bg-cta hover:bg-cta-hover text-white rounded-xl flex flex-col items-center justify-center transition"
         >
           <span className="text-[12.5px] font-extrabold tracking-wide">
             {saving ? t.reservingBed : t.confirmHospital}
           </span>
-          <span className="text-[10px] text-emerald-50 font-medium">
+          <span className="text-[10px] text-red-50 font-medium">
             {chosen?.shortName} · {t.softLockActiveNote}
           </span>
         </button>
         <a
           href={`tel:${chosen?.phone || '108'}`}
-          className="w-full py-2.5 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[12px] font-bold text-slate-800 flex items-center justify-center gap-1.5"
+          className="w-full py-2.5 rounded-xl border border-subtle bg-surface-muted hover:bg-banner text-[12px] font-bold text-primary flex items-center justify-center gap-1.5 transition"
         >
           <PhoneCall className="w-3.5 h-3.5" />
           {t.callEmergencyWard}
